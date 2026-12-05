@@ -16,19 +16,15 @@ use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
-use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Component\Validator\Constraints as Assert;
-use Symfony\Component\Validator\Exception\ValidationFailedException;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 #[OA\Tag(name: 'Advice')]
 final class AdviceController extends AbstractController
 {
-    // The id column is a PostgreSQL integer: a larger id makes the query fail.
-    private const MAX_ID = 2147483647;
+    use PathParameterTrait;
 
     #[Route('/advice/{month}', name: 'advice_list_by_month', methods: ['GET'])]
     #[OA\Parameter(
@@ -145,19 +141,6 @@ final class AdviceController extends AbstractController
         $id = $this->validatePathParameter($validator, 'id', $id, self::MAX_ID);
 
         return $adviceRepository->find($id) ?? throw new NotFoundHttpException(\sprintf('The advice %d was not found.', $id));
-    }
-
-    private function validatePathParameter(ValidatorInterface $validator, string $name, string $value, int $max): int
-    {
-        $violations = $validator->startContext()
-            ->atPath($name)
-            ->validate($value, new Assert\Sequentially([new Assert\Type('digit'), new Assert\Range(min: 1, max: $max)]))
-            ->getViolations();
-        if (\count($violations) > 0) {
-            throw new BadRequestHttpException((string) $violations, new ValidationFailedException($value, $violations));
-        }
-
-        return (int) $value;
     }
 
     /**
