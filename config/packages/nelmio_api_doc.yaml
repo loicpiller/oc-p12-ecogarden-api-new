@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../schema.json
+nelmio_api_doc:
+    documentation:
+        info:
+            title: API EcoGarden & co
+            version: 1.0.0
+    areas:
+        path_patterns:
+            # Excludes the internal routes of Symfony, such as /_error
+            - ^/(?!_)

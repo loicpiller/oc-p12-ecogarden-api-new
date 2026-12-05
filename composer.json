@@ -12,14 +12,18 @@
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/doctrine-migrations-bundle": "^4.0",
         "doctrine/orm": "^3.8",
+        "nelmio/api-doc-bundle": "^5.14",
+        "symfony/asset": "8.2.*",
         "symfony/console": "8.2.*",
         "symfony/dotenv": "8.2.*",
         "symfony/flex": "^2",
         "symfony/framework-bundle": "8.2.*",
         "symfony/runtime": "8.2.*",
+        "symfony/twig-bundle": "8.2.*",
         "symfony/yaml": "8.2.*"
     },
     "require-dev": {
+        "doctrine/doctrine-fixtures-bundle": "^4.3",
         "escapestudios/symfony2-coding-standard": "^3.18",
         "phpstan/extension-installer": "^1.4",
         "phpstan/phpstan": "^2.4",
