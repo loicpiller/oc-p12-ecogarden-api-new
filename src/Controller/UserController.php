@@ -15,6 +15,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
+use Symfony\Component\HttpKernel\Attribute\RateLimit;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
@@ -24,6 +25,7 @@ final class UserController extends AbstractController
 {
     #[Route('/user', name: 'user_create', methods: ['POST'])]
     #[Security(name: null)]
+    #[RateLimit('user_create')]
     #[OA\Response(
         response: Response::HTTP_CREATED,
         description: 'The account is created.',
@@ -33,6 +35,7 @@ final class UserController extends AbstractController
     #[OA\Response(response: Response::HTTP_CONFLICT, description: 'The login is already used.')]
     #[OA\Response(response: Response::HTTP_UNSUPPORTED_MEDIA_TYPE, description: 'The request body is not JSON.')]
     #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'A field is missing or not valid.')]
+    #[OA\Response(response: Response::HTTP_TOO_MANY_REQUESTS, description: 'Too many requests from this IP address. The Retry-After header gives the number of seconds to wait.')]
     public function create(
         #[MapRequestPayload] CreateUserPayload $payload,
         CityRepository $cityRepository,
