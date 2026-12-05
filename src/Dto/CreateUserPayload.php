@@ -18,7 +18,7 @@ final class CreateUserPayload
         public readonly string $login = '',
         // The password hasher refuses longer passwords with an exception.
         #[Assert\NotBlank]
-        #[Assert\Length(max: PasswordHasherInterface::MAX_PASSWORD_LENGTH)]
+        #[Assert\Length(min: 8, max: PasswordHasherInterface::MAX_PASSWORD_LENGTH)]
         public readonly string $password = '',
         #[Assert\NotBlank(normalizer: 'trim')]
         #[Assert\Length(max: 255)]
