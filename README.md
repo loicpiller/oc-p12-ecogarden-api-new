@@ -197,13 +197,13 @@ Swagger UI donne les codes possibles de chaque route.
 
 Commandes à lancer dans le conteneur `php` :
 
-| Action            | Commande                                             |
-| ----------------- | ---------------------------------------------------- |
-| Vérifier le style | `docker compose exec php vendor/bin/phpcs`           |
-| Corriger le style | `docker compose exec php vendor/bin/phpcbf`          |
-| Analyser le code  | `docker compose exec php vendor/bin/phpstan analyse` |
+| Action            | Commande                                                                 |
+| ----------------- | ------------------------------------------------------------------------ |
+| Vérifier le style | `docker compose exec php vendor/bin/phpcs`                               |
+| Corriger le style | `docker compose exec php vendor/bin/phpcbf`                              |
+| Analyser le code  | `docker compose exec php vendor/bin/phpstan analyse --memory-limit=512M` |
 
-PHP_CodeSniffer suit le standard Symfony. PHPStan tourne au niveau 10.
+PHP_CodeSniffer suit le standard Symfony. PHPStan tourne au niveau 10. Il a besoin de plus de 128 Mo, la limite de mémoire PHP de l'image : sans l'option `--memory-limit`, il peut s'arrêter avec l'erreur « PHPStan process crashed because it reached configured PHP memory limit ».
 
 La CI GitHub Actions (`.github/workflows/ci.yaml`) lance PHPStan et Super-Linter sur chaque pull request.
 
