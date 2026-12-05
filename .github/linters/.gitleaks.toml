@@ -1,0 +1,7 @@
+[extend]
+useDefault = true
+
+# The Symfony recipe generates APP_SECRET in .env.dev and commits it. This
+# secret is for the dev environment only.
+[[allowlists]]
+paths = ['''(^|/)\.env\.dev$''']
