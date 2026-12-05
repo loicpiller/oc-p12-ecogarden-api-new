@@ -10,6 +10,8 @@ use Symfony\Component\ErrorHandler\ErrorRenderer\ErrorRendererInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
+use Symfony\Component\Security\Core\Exception\TooManyLoginAttemptsAuthenticationException;
 
 /**
  * Renders the authentication errors of LexikJWTAuthenticationBundle like the other errors of the API.
@@ -36,10 +38,27 @@ final class AuthenticationFailureResponseListener
         }
 
         $message = $response instanceof JWTAuthenticationFailureResponse ? $response->getMessage() : '';
-        $headers = array_filter(['WWW-Authenticate' => $response->headers->get('WWW-Authenticate')]);
-        $exception = HttpException::fromStatusCode($response->getStatusCode(), $message, $event->getException(), $headers);
+        $authenticationException = $event->getException();
+
+        // The bundle returns 401 for every authentication failure, including the login throttling.
+        if ($authenticationException instanceof TooManyLoginAttemptsAuthenticationException) {
+            $exception = new TooManyRequestsHttpException($this->getRetryAfter($authenticationException), $message, $authenticationException);
+        } else {
+            $headers = array_filter(['WWW-Authenticate' => $response->headers->get('WWW-Authenticate')]);
+            $exception = HttpException::fromStatusCode($response->getStatusCode(), $message, $authenticationException, $headers);
+        }
 
         $error = $this->errorRenderer->render($exception);
         $event->setResponse(new Response($error->getAsString(), $error->getStatusCode(), $error->getHeaders()));
+    }
+
+    /**
+     * The exception gives the waiting time in minutes, rounded up, and Retry-After expects seconds.
+     */
+    private function getRetryAfter(TooManyLoginAttemptsAuthenticationException $exception): ?int
+    {
+        $minutes = $exception->getMessageData()['%minutes%'] ?? null;
+
+        return \is_int($minutes) ? $minutes * 60 : null;
     }
 }

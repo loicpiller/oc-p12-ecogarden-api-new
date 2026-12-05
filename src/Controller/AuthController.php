@@ -25,6 +25,7 @@ final class AuthController extends AbstractController
     #[OA\Response(response: Response::HTTP_UNAUTHORIZED, description: 'The login or the password is not valid.')]
     #[OA\Response(response: Response::HTTP_UNSUPPORTED_MEDIA_TYPE, description: 'The request body is not JSON.')]
     #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'A field is missing or not valid.')]
+    #[OA\Response(response: Response::HTTP_TOO_MANY_REQUESTS, description: 'Too many failed attempts for this login or IP address. The Retry-After header gives the number of seconds to wait.')]
     public function auth(): never
     {
         // App\Security\LoginAuthenticator handles this route, so this action never runs.
