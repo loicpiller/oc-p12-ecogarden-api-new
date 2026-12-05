@@ -6,6 +6,7 @@ use App\Enum\Month;
 use App\Repository\AdviceRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: AdviceRepository::class)]
 class Advice
@@ -13,15 +14,18 @@ class Advice
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['advice:read'])]
     private ?int $id = null;
 
     #[ORM\Column(type: Types::TEXT)]
+    #[Groups(['advice:read'])]
     private ?string $content = null;
 
     /**
      * @var list<Month>
      */
     #[ORM\Column(type: Types::JSONB, enumType: Month::class)]
+    #[Groups(['advice:read'])]
     private array $months = [];
 
     public function getId(): ?int
