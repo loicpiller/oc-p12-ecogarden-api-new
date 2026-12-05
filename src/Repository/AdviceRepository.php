@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Advice;
+use App\Enum\Month;
 // The header that make:entity generates is the same in every repository.
 // jscpd:ignore-start
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -20,28 +21,17 @@ class AdviceRepository extends ServiceEntityRepository
         parent::__construct($registry, Advice::class);
     }
 
-//    /**
-//     * @return Advice[] Returns an array of Advice objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('a')
-//            ->andWhere('a.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('a.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+    /**
+     * @return list<Advice>
+     */
+    public function findByMonth(Month $month): array
+    {
+        $mapping = $this->createResultSetMappingBuilder('a');
+        $query = $this->getEntityManager()
+            ->createNativeQuery(\sprintf('SELECT %s FROM advice a WHERE a.months @> CAST(:months AS jsonb) ORDER BY a.id', $mapping->generateSelectClause()), $mapping)
+            ->setParameter('months', json_encode([$month->value], \JSON_THROW_ON_ERROR));
 
-//    public function findOneBySomeField($value): ?Advice
-//    {
-//        return $this->createQueryBuilder('a')
-//            ->andWhere('a.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+        /** @var list<Advice> */
+        return $query->getResult();
+    }
 }
