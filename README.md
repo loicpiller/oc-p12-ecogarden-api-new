@@ -129,7 +129,7 @@ curl -k https://localhost/auth \
 Réponse :
 
 ```json
-{ "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9..." }
+{ "token": "<token JWT>" }
 ```
 
 Envoyer le token dans l'en-tête `Authorization` des autres requêtes :
