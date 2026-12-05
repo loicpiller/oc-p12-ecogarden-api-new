@@ -31,6 +31,7 @@ final class UserController extends AbstractController
     )]
     #[OA\Response(response: Response::HTTP_BAD_REQUEST, description: 'The request body is not valid JSON.')]
     #[OA\Response(response: Response::HTTP_CONFLICT, description: 'The login is already used.')]
+    #[OA\Response(response: Response::HTTP_UNSUPPORTED_MEDIA_TYPE, description: 'The request body is not JSON.')]
     #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'A field is missing or not valid.')]
     public function create(
         #[MapRequestPayload] CreateUserPayload $payload,
