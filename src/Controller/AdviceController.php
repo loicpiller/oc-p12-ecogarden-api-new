@@ -7,6 +7,10 @@ use App\Dto\UpdateAdvicePayload;
 use App\Entity\Advice;
 use App\Enum\Month;
 use App\Enum\Role;
+use App\OpenApi\ForbiddenResponse;
+use App\OpenApi\IdParameter;
+use App\OpenApi\UnauthorizedResponse;
+use App\OpenApi\UnsupportedMediaTypeResponse;
 use App\Repository\AdviceRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Nelmio\ApiDocBundle\Attribute\Model;
@@ -16,19 +20,15 @@ use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
-use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Component\Validator\Constraints as Assert;
-use Symfony\Component\Validator\Exception\ValidationFailedException;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 #[OA\Tag(name: 'Advice')]
 final class AdviceController extends AbstractController
 {
-    // The id column is a PostgreSQL integer: a larger id makes the query fail.
-    private const MAX_ID = 2147483647;
+    use PathParameterTrait;
 
     #[Route('/advice/{month}', name: 'advice_list_by_month', methods: ['GET'])]
     #[OA\Parameter(
@@ -43,7 +43,7 @@ final class AdviceController extends AbstractController
         content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: new Model(type: Advice::class, groups: ['advice:read']))),
     )]
     #[OA\Response(response: Response::HTTP_BAD_REQUEST, description: 'The month is not a number between 1 and 12.')]
-    #[OA\Response(response: Response::HTTP_UNAUTHORIZED, description: 'The token is missing, invalid or expired.')]
+    #[UnauthorizedResponse]
     public function listByMonth(string $month, AdviceRepository $adviceRepository, ValidatorInterface $validator): JsonResponse
     {
         $month = Month::from($this->validatePathParameter($validator, 'month', $month, 12));
@@ -57,7 +57,7 @@ final class AdviceController extends AbstractController
         description: 'The advice for the current month, in the Europe/Paris time zone.',
         content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: new Model(type: Advice::class, groups: ['advice:read']))),
     )]
-    #[OA\Response(response: Response::HTTP_UNAUTHORIZED, description: 'The token is missing, invalid or expired.')]
+    #[UnauthorizedResponse]
     public function listCurrentMonth(AdviceRepository $adviceRepository, ClockInterface $clock): JsonResponse
     {
         $month = Month::from((int) $clock->now()->format('n'));
@@ -73,9 +73,9 @@ final class AdviceController extends AbstractController
         content: new Model(type: Advice::class, groups: ['advice:read']),
     )]
     #[OA\Response(response: Response::HTTP_BAD_REQUEST, description: 'The request body is not valid JSON.')]
-    #[OA\Response(response: Response::HTTP_UNAUTHORIZED, description: 'The token is missing, invalid or expired.')]
-    #[OA\Response(response: Response::HTTP_FORBIDDEN, description: 'The user is not an administrator.')]
-    #[OA\Response(response: Response::HTTP_UNSUPPORTED_MEDIA_TYPE, description: 'The request body is not JSON.')]
+    #[UnauthorizedResponse]
+    #[ForbiddenResponse]
+    #[UnsupportedMediaTypeResponse]
     #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'A field is missing or not valid.')]
     public function create(#[MapRequestPayload] CreateAdvicePayload $payload, EntityManagerInterface $entityManager): JsonResponse
     {
@@ -90,17 +90,17 @@ final class AdviceController extends AbstractController
 
     #[Route('/advice/{id}', name: 'advice_update', methods: ['PATCH'])]
     #[IsGranted(Role::ADMIN->value)]
-    #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer', minimum: 1))]
+    #[IdParameter]
     #[OA\Response(
         response: Response::HTTP_OK,
         description: 'The advice is updated. The fields that the request does not send keep their value.',
         content: new Model(type: Advice::class, groups: ['advice:read']),
     )]
     #[OA\Response(response: Response::HTTP_BAD_REQUEST, description: 'The id is not a positive integer, or the request body is not valid JSON.')]
-    #[OA\Response(response: Response::HTTP_UNAUTHORIZED, description: 'The token is missing, invalid or expired.')]
-    #[OA\Response(response: Response::HTTP_FORBIDDEN, description: 'The user is not an administrator.')]
+    #[UnauthorizedResponse]
+    #[ForbiddenResponse]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No advice has this id.')]
-    #[OA\Response(response: Response::HTTP_UNSUPPORTED_MEDIA_TYPE, description: 'The request body is not JSON.')]
+    #[UnsupportedMediaTypeResponse]
     #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'A field is not valid.')]
     public function update(
         string $id,
@@ -124,11 +124,11 @@ final class AdviceController extends AbstractController
 
     #[Route('/advice/{id}', name: 'advice_delete', methods: ['DELETE'])]
     #[IsGranted(Role::ADMIN->value)]
-    #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer', minimum: 1))]
+    #[IdParameter]
     #[OA\Response(response: Response::HTTP_NO_CONTENT, description: 'The advice is deleted.')]
     #[OA\Response(response: Response::HTTP_BAD_REQUEST, description: 'The id is not a positive integer.')]
-    #[OA\Response(response: Response::HTTP_UNAUTHORIZED, description: 'The token is missing, invalid or expired.')]
-    #[OA\Response(response: Response::HTTP_FORBIDDEN, description: 'The user is not an administrator.')]
+    #[UnauthorizedResponse]
+    #[ForbiddenResponse]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No advice has this id.')]
     public function delete(string $id, AdviceRepository $adviceRepository, ValidatorInterface $validator, EntityManagerInterface $entityManager): void
     {
@@ -145,19 +145,6 @@ final class AdviceController extends AbstractController
         $id = $this->validatePathParameter($validator, 'id', $id, self::MAX_ID);
 
         return $adviceRepository->find($id) ?? throw new NotFoundHttpException(\sprintf('The advice %d was not found.', $id));
-    }
-
-    private function validatePathParameter(ValidatorInterface $validator, string $name, string $value, int $max): int
-    {
-        $violations = $validator->startContext()
-            ->atPath($name)
-            ->validate($value, new Assert\Sequentially([new Assert\Type('digit'), new Assert\Range(min: 1, max: $max)]))
-            ->getViolations();
-        if (\count($violations) > 0) {
-            throw new BadRequestHttpException((string) $violations, new ValidationFailedException($value, $violations));
-        }
-
-        return (int) $value;
     }
 
     /**
