@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../schema.json
+http_client:
+    scoped_clients:
+        openweathermap.client:
+            base_uri: 'https://api.openweathermap.org'
+            query:
+                appid: '%env(OPENWEATHERMAP_API_KEY)%'
+                units: metric
+                lang: fr
+            max_duration: 5
