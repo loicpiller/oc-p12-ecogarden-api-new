@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Super-Linter reads this file. The rules are in phpcs.xml.dist at the root. -->
+<ruleset name="EcoGarden">
+    <rule ref="../../phpcs.xml.dist"/>
+</ruleset>

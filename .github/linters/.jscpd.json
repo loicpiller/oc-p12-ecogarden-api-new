@@ -1,0 +1,7 @@
+{
+    "threshold": 0,
+    "reporters": ["consoleFull"],
+    "format": ["php"],
+    "ignore": ["**/vendor/**", "**/var/**", "**/config/reference.php"],
+    "absolute": true
+}

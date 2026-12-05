@@ -1,0 +1,10 @@
+parameters:
+    level: 10
+    paths:
+        - config/
+        - src/
+        - tests/
+    symfony:
+        containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml
+    doctrine:
+        objectManagerLoader: tests/object_manager.php
