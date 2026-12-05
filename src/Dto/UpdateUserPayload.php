@@ -7,7 +7,7 @@ use Symfony\Component\PasswordHasher\PasswordHasherInterface;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * A null field is a field that the request does not send: the account keeps its value.
+ * The account keeps the value of each field that is null, that is, not sent in the request.
  */
 final class UpdateUserPayload
 {
