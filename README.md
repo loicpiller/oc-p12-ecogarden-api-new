@@ -1,1 +1,194 @@
-# oc-p12-ecogarden-api-new
+# API EcoGarden & co
+
+API REST en JSON pour EcoGarden & co. Elle fournit :
+
+- des conseils de jardinage selon le mois de l'année ;
+- la météo d'une ville, à partir de l'API [OpenWeatherMap](https://openweathermap.org/).
+
+Les utilisateurs créent leur compte eux-mêmes. Des administrateurs gèrent les conseils et les comptes.
+
+## État du projet
+
+| Fonctionnalité                         | Routes                                                    | État       |
+| -------------------------------------- | --------------------------------------------------------- | ---------- |
+| Création de compte                     | `POST /user`                                              | Disponible |
+| Authentification (token JWT)           | `POST /auth`                                              | Disponible |
+| Conseils du mois                       | `GET /advice`, `GET /advice/{month}`                      | Disponible |
+| Météo                                  | `GET /weather`, `GET /weather/{city}`                     | À faire    |
+| Gestion des conseils (administrateurs) | `POST /advice`, `PUT /advice/{id}`, `DELETE /advice/{id}` | À faire    |
+| Gestion des comptes (administrateurs)  | `PUT /user/{id}`, `DELETE /user/{id}`                     | À faire    |
+
+## Technologies
+
+| Élément    | Version |
+| ---------- | ------- |
+| PHP        | 8.5     |
+| Symfony    | 8.2     |
+| PostgreSQL | 16      |
+| FrankenPHP | 1       |
+
+Le projet part du modèle [dunglas/symfony-docker](https://github.com/dunglas/symfony-docker/). L'application tourne dans Docker : PHP et Composer ne sont pas nécessaires sur la machine hôte.
+
+Principaux paquets :
+
+- Doctrine ORM et Doctrine Migrations, pour la base de données ;
+- LexikJWTAuthenticationBundle, pour les tokens JWT ;
+- NelmioApiDocBundle, pour la documentation OpenAPI ;
+- Symfony RateLimiter, pour limiter le nombre de requêtes sur `/auth` et `/user`.
+
+## Prérequis
+
+- [Docker Compose](https://docs.docker.com/compose/install/) 2.10 ou plus récent ;
+- les ports 80 et 443 libres sur la machine hôte.
+
+## Installation
+
+1. Cloner le dépôt :
+
+   ```console
+   git clone git@github.com:loicpiller/oc-p12-ecogarden-api-new.git
+   cd oc-p12-ecogarden-api-new
+   ```
+
+2. Construire les images et démarrer les conteneurs :
+
+   ```console
+   docker compose build --pull --no-cache
+   docker compose up --wait
+   ```
+
+3. Créer le fichier `.env.local`, qui n'est pas commité, avec une passphrase pour la clé privée JWT :
+
+   ```dotenv
+   JWT_PASSPHRASE=une-passphrase-a-choisir
+   ```
+
+4. Créer les clés JWT. La commande chiffre la clé privée avec la valeur de `JWT_PASSPHRASE` :
+
+   ```console
+   docker compose exec php bin/console lexik:jwt:generate-keypair
+   ```
+
+5. Créer le schéma de la base de données :
+
+   ```console
+   docker compose exec php bin/console doctrine:migrations:migrate --no-interaction
+   ```
+
+6. Charger les données de démonstration (facultatif) :
+
+   ```console
+   docker compose exec php bin/console doctrine:fixtures:load --no-interaction
+   ```
+
+L'API répond sur <https://localhost>. Le certificat HTTPS est généré automatiquement : pour que le navigateur l'accepte, voir [docs/tls.md](docs/tls.md).
+
+Arrêter les conteneurs :
+
+```console
+docker compose down --remove-orphans
+```
+
+## Données de démonstration
+
+Les fixtures créent des villes, des conseils pour chaque mois et les comptes suivants. Tous les comptes ont le mot de passe `password`.
+
+| Login                                                         | Rôle         |
+| ------------------------------------------------------------- | ------------ |
+| `admin`                                                       | `ROLE_ADMIN` |
+| `user`, `camille`, `nathan`, `ines`, `hugo`, `chloe`, `louis` | `ROLE_USER`  |
+
+## Utilisation
+
+### Documentation de l'API
+
+L'interface Swagger UI liste les routes, leurs paramètres et leurs réponses :
+
+- interface : <https://localhost/doc> ;
+- description OpenAPI au format JSON : <https://localhost/doc.json>.
+
+### Exemple
+
+Obtenir un token :
+
+```console
+curl -k https://localhost/auth \
+  -H 'Content-Type: application/json' \
+  -d '{"login": "user", "password": "password"}'
+```
+
+Réponse :
+
+```json
+{ "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9..." }
+```
+
+Envoyer le token dans l'en-tête `Authorization` des autres requêtes :
+
+```console
+curl -k https://localhost/advice/3 \
+  -H 'Authorization: Bearer <token>'
+```
+
+Le token est valable une heure.
+
+### Erreurs
+
+Les erreurs sont au format « problem details » ([RFC 9457](https://www.rfc-editor.org/rfc/rfc9457)), avec le type de contenu `application/problem+json` :
+
+```json
+{
+  "type": "https://tools.ietf.org/html/rfc2616#section-10",
+  "title": "An error occurred",
+  "status": 401,
+  "detail": "JWT Token not found"
+}
+```
+
+Codes HTTP renvoyés par l'API :
+
+| Code | Signification                                                         |
+| ---- | --------------------------------------------------------------------- |
+| 200  | Réussite                                                              |
+| 201  | Ressource créée                                                       |
+| 400  | Corps de la requête illisible, ou paramètre de l'URL invalide         |
+| 401  | Token absent, invalide ou expiré, ou login et mot de passe faux       |
+| 403  | Accès refusé                                                          |
+| 404  | Ressource ou route non trouvée                                        |
+| 409  | Conflit avec une ressource existante (login déjà utilisé)             |
+| 415  | Le corps de la requête n'est pas au format JSON                       |
+| 422  | Le corps est du JSON valide, mais un champ manque ou n'est pas valide |
+| 429  | Trop de requêtes : l'en-tête `Retry-After` donne le délai d'attente   |
+| 500  | Erreur serveur                                                        |
+
+Swagger UI donne les codes possibles de chaque route.
+
+## Qualité du code
+
+Commandes à lancer dans le conteneur `php` :
+
+| Action            | Commande                                             |
+| ----------------- | ---------------------------------------------------- |
+| Vérifier le style | `docker compose exec php vendor/bin/phpcs`           |
+| Corriger le style | `docker compose exec php vendor/bin/phpcbf`          |
+| Analyser le code  | `docker compose exec php vendor/bin/phpstan analyse` |
+
+PHP_CodeSniffer suit le standard Symfony. PHPStan tourne au niveau 10.
+
+La CI GitHub Actions (`.github/workflows/ci.yaml`) lance PHPStan et Super-Linter sur chaque pull request.
+
+## Contribuer
+
+Le projet suit [git flow](https://github.com/petervanderdoes/gitflow-avh) :
+
+- `main` contient les versions livrées ;
+- `develop` intègre les fonctionnalités terminées ;
+- chaque fonctionnalité a sa branche `feature/<nom>`, créée depuis `develop`.
+
+Les messages de commit sont en anglais, au format [Conventional Commits](https://www.conventionalcommits.org/), avec un scope obligatoire. Exemple : `feat(advice): list the advice of a month on get /advice`.
+
+Les règles de code et de configuration Symfony sont dans [AGENTS.md](AGENTS.md).
+
+## Attribution
+
+Les données météo viennent d'[OpenWeatherMap](https://openweathermap.org/), sous licence [ODbL](https://opendatacommons.org/licenses/odbl/).
