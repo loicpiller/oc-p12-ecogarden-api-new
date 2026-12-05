@@ -1,0 +1,7 @@
+# Replaces the default file of Super-Linter, whose first two settings are kept:
+# https://github.com/super-linter/super-linter/blob/v9/TEMPLATES/.codespellrc
+[codespell]
+check-hidden =
+skip = package-lock.json,*/package-lock.json,*/go.mod,*/go.sum,*.log,.git
+# French words of the fixtures that codespell takes for English typos
+ignore-words-list = radis
