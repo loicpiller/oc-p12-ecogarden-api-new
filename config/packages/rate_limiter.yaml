@@ -6,3 +6,8 @@ rate_limiter:
             policy: sliding_window
             limit: 5
             interval: '1 hour'
+        # Limits the weather requests of one user
+        weather:
+            policy: sliding_window
+            limit: 20
+            interval: '1 minute'
