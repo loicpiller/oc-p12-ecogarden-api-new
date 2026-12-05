@@ -50,7 +50,7 @@ final class UserController extends AbstractController
         }
 
         $user = (new User())
-            ->setLogin(trim($payload->login))
+            ->setLogin($payload->login)
             ->setCity($city);
         $user->setPassword($passwordHasher->hashPassword($user, $payload->password));
         $entityManager->persist($user);

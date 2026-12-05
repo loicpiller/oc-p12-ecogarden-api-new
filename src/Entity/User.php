@@ -51,9 +51,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function setLogin(string $login): static
     {
-        $this->login = $login;
+        $this->login = self::normalizeLogin($login);
 
         return $this;
+    }
+
+    /**
+     * Logins are case-insensitive: "Camille" and "camille" are the same account.
+     */
+    public static function normalizeLogin(string $login): string
+    {
+        return mb_strtolower(trim($login));
     }
 
     /**

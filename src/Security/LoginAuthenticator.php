@@ -3,6 +3,7 @@
 namespace App\Security;
 
 use App\Dto\AuthPayload;
+use App\Entity\User;
 use Lexik\Bundle\JWTAuthenticationBundle\Security\Http\Authentication\AuthenticationFailureHandler;
 use Lexik\Bundle\JWTAuthenticationBundle\Security\Http\Authentication\AuthenticationSuccessHandler;
 use Symfony\Component\HttpFoundation\Request;
@@ -47,7 +48,7 @@ final class LoginAuthenticator extends AbstractAuthenticator
     {
         $payload = $this->mapPayload($request);
 
-        return new Passport(new UserBadge($payload->login), new PasswordCredentials($payload->password));
+        return new Passport(new UserBadge(User::normalizeLogin($payload->login)), new PasswordCredentials($payload->password));
     }
 
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): Response
