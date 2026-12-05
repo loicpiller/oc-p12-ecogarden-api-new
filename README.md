@@ -16,7 +16,7 @@ Les utilisateurs créent leur compte eux-mêmes. Des administrateurs gèrent les
 | Conseils du mois                       | `GET /advice`, `GET /advice/{month}`                        | Disponible |
 | Météo                                  | `GET /weather`, `GET /weather/{city}`                       | Disponible |
 | Gestion des conseils (administrateurs) | `POST /advice`, `PATCH /advice/{id}`, `DELETE /advice/{id}` | Disponible |
-| Gestion des comptes (administrateurs)  | `PUT /user/{id}`, `DELETE /user/{id}`                       | À faire    |
+| Gestion des comptes (administrateurs)  | `GET /user`, `PATCH /user/{id}`, `DELETE /user/{id}`        | Disponible |
 
 ## Technologies
 
@@ -160,6 +160,14 @@ Le cahier des charges prévoit `PUT /conseil/{id}` pour cette modification parti
 
 `DELETE /advice/{id}` renvoie 204, sans corps.
 
+### Gestion des comptes
+
+Les routes `GET /user`, `PATCH /user/{id}` et `DELETE /user/{id}` demandent le rôle `ROLE_ADMIN`.
+
+- `GET /user?page=1&limit=20` liste les comptes, par page.
+- `PATCH /user/{id}` modifie seulement les champs envoyés : `login`, `password`, `city`, `role`. Comme pour les conseils, l'API utilise `PATCH` au lieu du `PUT` du cahier des charges.
+- Un administrateur ne peut ni supprimer son propre compte, ni changer son propre rôle (409). L'API garde ainsi au moins un administrateur.
+
 ### Erreurs
 
 Les erreurs sont au format « problem details » ([RFC 9457](https://www.rfc-editor.org/rfc/rfc9457)), avec le type de contenu `application/problem+json` :
@@ -184,7 +192,7 @@ Codes HTTP renvoyés par l'API :
 | 401  | Token absent, invalide ou expiré, ou login et mot de passe faux       |
 | 403  | Accès refusé                                                          |
 | 404  | Ressource ou route non trouvée                                        |
-| 409  | Conflit avec une ressource existante (login déjà utilisé)             |
+| 409  | Conflit : login déjà utilisé, ou action sur son propre compte         |
 | 415  | Le corps de la requête n'est pas au format JSON                       |
 | 422  | Le corps est du JSON valide, mais un champ manque ou n'est pas valide |
 | 429  | Trop de requêtes : l'en-tête `Retry-After` donne le délai d'attente   |
