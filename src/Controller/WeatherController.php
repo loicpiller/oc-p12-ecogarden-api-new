@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Dto\Weather;
 use App\Entity\User;
+use App\OpenApi\UnauthorizedResponse;
 use App\Service\WeatherProvider;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
@@ -27,7 +28,7 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
         return $controller->getUser()?->getUserIdentifier() ?? throw new \LogicException('The weather routes require an authenticated user.');
     },
 )]
-#[OA\Response(response: Response::HTTP_UNAUTHORIZED, description: 'The token is missing, invalid or expired.')]
+#[UnauthorizedResponse]
 #[OA\Response(response: Response::HTTP_TOO_MANY_REQUESTS, description: 'Too many weather requests from this user. The Retry-After header gives the number of seconds to wait.')]
 #[OA\Response(response: Response::HTTP_BAD_GATEWAY, description: 'OpenWeatherMap is unavailable or returned an error.')]
 final class WeatherController extends AbstractController

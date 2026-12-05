@@ -8,6 +8,10 @@ use App\Dto\UpdateUserPayload;
 use App\Entity\City;
 use App\Entity\User;
 use App\Enum\Role;
+use App\OpenApi\ForbiddenResponse;
+use App\OpenApi\IdParameter;
+use App\OpenApi\UnauthorizedResponse;
+use App\OpenApi\UnsupportedMediaTypeResponse;
 use App\Repository\CityRepository;
 use App\Repository\UserRepository;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
@@ -48,8 +52,8 @@ final class UserController extends AbstractController
         ),
     )]
     #[OA\Response(response: Response::HTTP_BAD_REQUEST, description: 'The page or the limit is not valid.')]
-    #[OA\Response(response: Response::HTTP_UNAUTHORIZED, description: 'The token is missing, invalid or expired.')]
-    #[OA\Response(response: Response::HTTP_FORBIDDEN, description: 'The user is not an administrator.')]
+    #[UnauthorizedResponse]
+    #[ForbiddenResponse]
     public function list(
         UserRepository $userRepository,
         #[MapQueryString(validationFailedStatusCode: Response::HTTP_BAD_REQUEST)] PaginationQuery $query = new PaginationQuery(),
@@ -74,7 +78,7 @@ final class UserController extends AbstractController
     )]
     #[OA\Response(response: Response::HTTP_BAD_REQUEST, description: 'The request body is not valid JSON.')]
     #[OA\Response(response: Response::HTTP_CONFLICT, description: 'The login is already used.')]
-    #[OA\Response(response: Response::HTTP_UNSUPPORTED_MEDIA_TYPE, description: 'The request body is not JSON.')]
+    #[UnsupportedMediaTypeResponse]
     #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'A field is missing or not valid.')]
     #[OA\Response(response: Response::HTTP_TOO_MANY_REQUESTS, description: 'Too many requests from this IP address. The Retry-After header gives the number of seconds to wait.')]
     public function create(
@@ -95,18 +99,18 @@ final class UserController extends AbstractController
 
     #[Route('/user/{id}', name: 'user_update', methods: ['PATCH'])]
     #[IsGranted(Role::ADMIN->value)]
-    #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer', minimum: 1))]
+    #[IdParameter]
     #[OA\Response(
         response: Response::HTTP_OK,
         description: 'The account is updated. The fields that the request does not send keep their value.',
         content: new Model(type: User::class, groups: ['user:read']),
     )]
     #[OA\Response(response: Response::HTTP_BAD_REQUEST, description: 'The id is not a positive integer, or the request body is not valid JSON.')]
-    #[OA\Response(response: Response::HTTP_UNAUTHORIZED, description: 'The token is missing, invalid or expired.')]
-    #[OA\Response(response: Response::HTTP_FORBIDDEN, description: 'The user is not an administrator.')]
+    #[UnauthorizedResponse]
+    #[ForbiddenResponse]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No account has this id.')]
     #[OA\Response(response: Response::HTTP_CONFLICT, description: 'The login is already used, or the administrator changes their own role.')]
-    #[OA\Response(response: Response::HTTP_UNSUPPORTED_MEDIA_TYPE, description: 'The request body is not JSON.')]
+    #[UnsupportedMediaTypeResponse]
     #[OA\Response(response: Response::HTTP_UNPROCESSABLE_ENTITY, description: 'A field is not valid.')]
     public function update(
         string $id,
@@ -139,11 +143,11 @@ final class UserController extends AbstractController
 
     #[Route('/user/{id}', name: 'user_delete', methods: ['DELETE'])]
     #[IsGranted(Role::ADMIN->value)]
-    #[OA\Parameter(name: 'id', in: 'path', schema: new OA\Schema(type: 'integer', minimum: 1))]
+    #[IdParameter]
     #[OA\Response(response: Response::HTTP_NO_CONTENT, description: 'The account is deleted.')]
     #[OA\Response(response: Response::HTTP_BAD_REQUEST, description: 'The id is not a positive integer.')]
-    #[OA\Response(response: Response::HTTP_UNAUTHORIZED, description: 'The token is missing, invalid or expired.')]
-    #[OA\Response(response: Response::HTTP_FORBIDDEN, description: 'The user is not an administrator.')]
+    #[UnauthorizedResponse]
+    #[ForbiddenResponse]
     #[OA\Response(response: Response::HTTP_NOT_FOUND, description: 'No account has this id.')]
     #[OA\Response(response: Response::HTTP_CONFLICT, description: 'The administrator deletes their own account.')]
     public function delete(string $id, UserRepository $userRepository, ValidatorInterface $validator, EntityManagerInterface $entityManager): void
