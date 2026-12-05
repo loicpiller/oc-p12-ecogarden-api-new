@@ -16,6 +16,16 @@ class CityRepository extends ServiceEntityRepository
         parent::__construct($registry, City::class);
     }
 
+    public function findOneByNameIgnoringCase(string $name): ?City
+    {
+        return $this->createQueryBuilder('c')
+            ->andWhere('LOWER(c.name) = LOWER(:name)')
+            ->setParameter('name', $name)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getResult()[0] ?? null;
+    }
+
 //    /**
 //     * @return City[] Returns an array of City objects
 //     */
