@@ -2578,7 +2578,7 @@
                         "$ref": "#/$defs/types/variable"
                     },
                     "validation": {
-                        "$ref": "#/$defs/types/variable"
+                        "$ref": "#/$defs/nodes/validation"
                     },
                     "serializer": {
                         "$ref": "#/$defs/nodes/serializer"
@@ -2620,7 +2620,7 @@
                         "$ref": "#/$defs/types/variable"
                     },
                     "rate_limiter": {
-                        "$ref": "#/$defs/types/variable"
+                        "$ref": "#/$defs/nodes/rate_limiter"
                     },
                     "uid": {
                         "$ref": "#/$defs/types/variable"
@@ -2954,6 +2954,651 @@
                 },
                 "additionalProperties": false
             },
+            "lexik_jwt_authentication": {
+                "$ref": "#/$defs/types/object_null",
+                "properties": {
+                    "public_key": {
+                        "$ref": "#/$defs/types/scalar",
+                        "default": null,
+                        "description": "The key used to sign tokens (useless for HMAC). If not set, the key will be automatically computed from the secret key."
+                    },
+                    "additional_public_keys": {
+                        "$ref": "#/$defs/types/array_null",
+                        "items": {
+                            "$ref": "#/$defs/types/scalar"
+                        },
+                        "description": "Multiple public keys to try to verify token signature. If none is given, it will use the key provided in \"public_key\"."
+                    },
+                    "secret_key": {
+                        "$ref": "#/$defs/types/scalar",
+                        "default": null,
+                        "description": "The key used to sign tokens. It can be a raw secret (for HMAC), a raw RSA/ECDSA key or the path to a file itself being plaintext or PEM."
+                    },
+                    "pass_phrase": {
+                        "$ref": "#/$defs/types/scalar",
+                        "default": "",
+                        "description": "The key passphrase (useless for HMAC)"
+                    },
+                    "token_ttl": {
+                        "$ref": "#/$defs/types/scalar",
+                        "default": 3600
+                    },
+                    "allow_no_expiration": {
+                        "$ref": "#/$defs/types/boolean",
+                        "default": false,
+                        "description": "Allow tokens without \"exp\" claim (i.e. indefinitely valid, no lifetime) to be considered valid. Caution: usage of this should be rare."
+                    },
+                    "clock_skew": {
+                        "$ref": "#/$defs/types/scalar",
+                        "default": 0
+                    },
+                    "encoder": {
+                        "$ref": "#/$defs/types/object_null",
+                        "properties": {
+                            "service": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": "lexik_jwt_authentication.encoder.lcobucci"
+                            },
+                            "signature_algorithm": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": "RS256"
+                            }
+                        },
+                        "additionalProperties": false,
+                        "default": {
+                            "service": "lexik_jwt_authentication.encoder.lcobucci",
+                            "signature_algorithm": "RS256"
+                        }
+                    },
+                    "user_id_claim": {
+                        "$ref": "#/$defs/types/scalar",
+                        "default": "username"
+                    },
+                    "token_extractors": {
+                        "$ref": "#/$defs/types/object_null",
+                        "properties": {
+                            "authorization_header": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/$defs/types/object_null",
+                                        "properties": {
+                                            "enabled": {
+                                                "$ref": "#/$defs/types/boolean",
+                                                "default": true
+                                            },
+                                            "prefix": {
+                                                "$ref": "#/$defs/types/scalar",
+                                                "default": "Bearer"
+                                            },
+                                            "name": {
+                                                "$ref": "#/$defs/types/scalar",
+                                                "default": "Authorization"
+                                            }
+                                        },
+                                        "additionalProperties": false
+                                    },
+                                    {
+                                        "type": [
+                                            "boolean"
+                                        ]
+                                    }
+                                ],
+                                "default": {
+                                    "enabled": true,
+                                    "prefix": "Bearer",
+                                    "name": "Authorization"
+                                }
+                            },
+                            "cookie": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/$defs/types/object_null",
+                                        "properties": {
+                                            "enabled": {
+                                                "$ref": "#/$defs/types/boolean",
+                                                "default": false
+                                            },
+                                            "name": {
+                                                "$ref": "#/$defs/types/scalar",
+                                                "default": "BEARER"
+                                            }
+                                        },
+                                        "additionalProperties": false
+                                    },
+                                    {
+                                        "type": [
+                                            "boolean"
+                                        ]
+                                    }
+                                ],
+                                "default": {
+                                    "enabled": false,
+                                    "name": "BEARER"
+                                }
+                            },
+                            "query_parameter": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/$defs/types/object_null",
+                                        "properties": {
+                                            "enabled": {
+                                                "$ref": "#/$defs/types/boolean",
+                                                "default": false
+                                            },
+                                            "name": {
+                                                "$ref": "#/$defs/types/scalar",
+                                                "default": "bearer"
+                                            }
+                                        },
+                                        "additionalProperties": false
+                                    },
+                                    {
+                                        "type": [
+                                            "boolean"
+                                        ]
+                                    }
+                                ],
+                                "default": {
+                                    "enabled": false,
+                                    "name": "bearer"
+                                }
+                            },
+                            "split_cookie": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/$defs/types/object_null",
+                                        "properties": {
+                                            "enabled": {
+                                                "$ref": "#/$defs/types/boolean",
+                                                "default": false
+                                            },
+                                            "cookies": {
+                                                "$ref": "#/$defs/types/array_null",
+                                                "items": {
+                                                    "$ref": "#/$defs/types/scalar"
+                                                }
+                                            }
+                                        },
+                                        "additionalProperties": false
+                                    },
+                                    {
+                                        "type": [
+                                            "boolean"
+                                        ]
+                                    }
+                                ],
+                                "default": {
+                                    "enabled": false,
+                                    "cookies": []
+                                }
+                            }
+                        },
+                        "additionalProperties": false,
+                        "default": {
+                            "authorization_header": {
+                                "enabled": true,
+                                "prefix": "Bearer",
+                                "name": "Authorization"
+                            },
+                            "cookie": {
+                                "enabled": false,
+                                "name": "BEARER"
+                            },
+                            "query_parameter": {
+                                "enabled": false,
+                                "name": "bearer"
+                            },
+                            "split_cookie": {
+                                "enabled": false,
+                                "cookies": []
+                            }
+                        }
+                    },
+                    "remove_token_from_body_when_cookies_used": {
+                        "$ref": "#/$defs/types/scalar",
+                        "default": true
+                    },
+                    "set_cookies": {
+                        "$ref": "#/$defs/types/object_null",
+                        "additionalProperties": {
+                            "$ref": "#/$defs/types/object_null",
+                            "properties": {
+                                "lifetime": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": null,
+                                    "description": "The cookie lifetime. If null, the \"token_ttl\" option value will be used"
+                                },
+                                "samesite": {
+                                    "anyOf": [
+                                        {
+                                            "enum": [
+                                                "none",
+                                                "lax",
+                                                "strict"
+                                            ]
+                                        },
+                                        {
+                                            "$ref": "#/$defs/types/param"
+                                        }
+                                    ],
+                                    "default": "lax"
+                                },
+                                "path": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": "/"
+                                },
+                                "domain": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": null
+                                },
+                                "secure": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": true
+                                },
+                                "httpOnly": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": true
+                                },
+                                "partitioned": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": false
+                                },
+                                "split": {
+                                    "$ref": "#/$defs/types/array_null",
+                                    "items": {
+                                        "$ref": "#/$defs/types/scalar"
+                                    }
+                                }
+                            },
+                            "additionalProperties": false
+                        }
+                    },
+                    "api_platform": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/types/object_null",
+                                "properties": {
+                                    "enabled": {
+                                        "$ref": "#/$defs/types/boolean",
+                                        "default": false
+                                    },
+                                    "check_path": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": null,
+                                        "description": "The login check path to add in OpenAPI."
+                                    },
+                                    "username_path": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": null,
+                                        "description": "The path to the username in the JSON body."
+                                    },
+                                    "password_path": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": null,
+                                        "description": "The path to the password in the JSON body."
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            {
+                                "type": [
+                                    "boolean"
+                                ]
+                            }
+                        ],
+                        "default": {
+                            "enabled": false,
+                            "check_path": null,
+                            "username_path": null,
+                            "password_path": null
+                        },
+                        "description": "API Platform compatibility: add check_path in OpenAPI documentation."
+                    },
+                    "access_token_issuance": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/types/object_null",
+                                "properties": {
+                                    "enabled": {
+                                        "$ref": "#/$defs/types/boolean",
+                                        "default": false
+                                    },
+                                    "signature": {
+                                        "$ref": "#/$defs/types/object_null",
+                                        "properties": {
+                                            "algorithm": {
+                                                "$ref": "#/$defs/types/scalar",
+                                                "description": "The algorithm use to sign the access tokens."
+                                            },
+                                            "key": {
+                                                "$ref": "#/$defs/types/scalar",
+                                                "description": "The signature key. It shall be JWK encoded."
+                                            }
+                                        },
+                                        "additionalProperties": false
+                                    },
+                                    "encryption": {
+                                        "anyOf": [
+                                            {
+                                                "$ref": "#/$defs/types/object_null",
+                                                "properties": {
+                                                    "enabled": {
+                                                        "$ref": "#/$defs/types/boolean",
+                                                        "default": false
+                                                    },
+                                                    "key_encryption_algorithm": {
+                                                        "$ref": "#/$defs/types/scalar",
+                                                        "description": "The key encryption algorithm is used to encrypt the token."
+                                                    },
+                                                    "content_encryption_algorithm": {
+                                                        "$ref": "#/$defs/types/scalar",
+                                                        "description": "The key encryption algorithm is used to encrypt the token."
+                                                    },
+                                                    "key": {
+                                                        "$ref": "#/$defs/types/scalar",
+                                                        "description": "The encryption key. It shall be JWK encoded."
+                                                    }
+                                                },
+                                                "additionalProperties": false
+                                            },
+                                            {
+                                                "type": [
+                                                    "boolean"
+                                                ]
+                                            }
+                                        ],
+                                        "default": {
+                                            "enabled": false
+                                        }
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            {
+                                "type": [
+                                    "boolean"
+                                ]
+                            }
+                        ],
+                        "default": {
+                            "enabled": false,
+                            "signature": [],
+                            "encryption": {
+                                "enabled": false
+                            }
+                        }
+                    },
+                    "access_token_verification": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/types/object_null",
+                                "properties": {
+                                    "enabled": {
+                                        "$ref": "#/$defs/types/boolean",
+                                        "default": false
+                                    },
+                                    "signature": {
+                                        "$ref": "#/$defs/types/object_null",
+                                        "properties": {
+                                            "header_checkers": {
+                                                "$ref": "#/$defs/types/array_null",
+                                                "items": {
+                                                    "$ref": "#/$defs/types/scalar"
+                                                },
+                                                "description": "The headers to be checked for validating the JWS."
+                                            },
+                                            "claim_checkers": {
+                                                "$ref": "#/$defs/types/array_null",
+                                                "items": {
+                                                    "$ref": "#/$defs/types/scalar"
+                                                },
+                                                "default": [
+                                                    "exp_with_clock_skew",
+                                                    "iat_with_clock_skew",
+                                                    "nbf_with_clock_skew"
+                                                ],
+                                                "description": "The claims to be checked for validating the JWS."
+                                            },
+                                            "mandatory_claims": {
+                                                "$ref": "#/$defs/types/array_null",
+                                                "items": {
+                                                    "$ref": "#/$defs/types/scalar"
+                                                },
+                                                "description": "The list of claims that shall be present in the JWS."
+                                            },
+                                            "allowed_algorithms": {
+                                                "$ref": "#/$defs/types/array_null",
+                                                "items": {
+                                                    "$ref": "#/$defs/types/scalar"
+                                                },
+                                                "minItems": 1,
+                                                "description": "The algorithms allowed to be used for token verification."
+                                            },
+                                            "keyset": {
+                                                "$ref": "#/$defs/types/scalar",
+                                                "description": "The signature keyset. It shall be JWKSet encoded."
+                                            }
+                                        },
+                                        "additionalProperties": false,
+                                        "default": {
+                                            "header_checkers": [],
+                                            "claim_checkers": [
+                                                "exp_with_clock_skew",
+                                                "iat_with_clock_skew",
+                                                "nbf_with_clock_skew"
+                                            ],
+                                            "mandatory_claims": [],
+                                            "allowed_algorithms": []
+                                        }
+                                    },
+                                    "encryption": {
+                                        "anyOf": [
+                                            {
+                                                "$ref": "#/$defs/types/object_null",
+                                                "properties": {
+                                                    "enabled": {
+                                                        "$ref": "#/$defs/types/boolean",
+                                                        "default": false
+                                                    },
+                                                    "continue_on_decryption_failure": {
+                                                        "$ref": "#/$defs/types/boolean",
+                                                        "default": false,
+                                                        "description": "If enable, non-encrypted tokens or tokens that failed during decryption or verification processes are accepted."
+                                                    },
+                                                    "header_checkers": {
+                                                        "$ref": "#/$defs/types/array_null",
+                                                        "items": {
+                                                            "$ref": "#/$defs/types/scalar"
+                                                        },
+                                                        "default": [
+                                                            "iat_with_clock_skew",
+                                                            "nbf_with_clock_skew",
+                                                            "exp_with_clock_skew"
+                                                        ],
+                                                        "description": "The headers to be checked for validating the JWE."
+                                                    },
+                                                    "allowed_key_encryption_algorithms": {
+                                                        "$ref": "#/$defs/types/array_null",
+                                                        "items": {
+                                                            "$ref": "#/$defs/types/scalar"
+                                                        },
+                                                        "minItems": 1,
+                                                        "description": "The key encryption algorithm is used to encrypt the token."
+                                                    },
+                                                    "allowed_content_encryption_algorithms": {
+                                                        "$ref": "#/$defs/types/array_null",
+                                                        "items": {
+                                                            "$ref": "#/$defs/types/scalar"
+                                                        },
+                                                        "minItems": 1,
+                                                        "description": "The key encryption algorithm is used to encrypt the token."
+                                                    },
+                                                    "keyset": {
+                                                        "$ref": "#/$defs/types/scalar",
+                                                        "description": "The encryption keyset. It shall be JWKSet encoded."
+                                                    }
+                                                },
+                                                "additionalProperties": false
+                                            },
+                                            {
+                                                "type": [
+                                                    "boolean"
+                                                ]
+                                            }
+                                        ],
+                                        "default": {
+                                            "enabled": false,
+                                            "continue_on_decryption_failure": false,
+                                            "header_checkers": [
+                                                "iat_with_clock_skew",
+                                                "nbf_with_clock_skew",
+                                                "exp_with_clock_skew"
+                                            ],
+                                            "allowed_key_encryption_algorithms": [],
+                                            "allowed_content_encryption_algorithms": []
+                                        }
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            {
+                                "type": [
+                                    "boolean"
+                                ]
+                            }
+                        ],
+                        "default": {
+                            "enabled": false,
+                            "signature": {
+                                "header_checkers": [],
+                                "claim_checkers": [
+                                    "exp_with_clock_skew",
+                                    "iat_with_clock_skew",
+                                    "nbf_with_clock_skew"
+                                ],
+                                "mandatory_claims": [],
+                                "allowed_algorithms": []
+                            },
+                            "encryption": {
+                                "enabled": false,
+                                "continue_on_decryption_failure": false,
+                                "header_checkers": [
+                                    "iat_with_clock_skew",
+                                    "nbf_with_clock_skew",
+                                    "exp_with_clock_skew"
+                                ],
+                                "allowed_key_encryption_algorithms": [],
+                                "allowed_content_encryption_algorithms": []
+                            }
+                        }
+                    },
+                    "blocklist_token": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/types/object_null",
+                                "properties": {
+                                    "enabled": {
+                                        "$ref": "#/$defs/types/boolean",
+                                        "default": false
+                                    },
+                                    "cache": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": "cache.app",
+                                        "description": "Storage to track blocked tokens"
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            {
+                                "type": [
+                                    "boolean"
+                                ]
+                            }
+                        ],
+                        "default": {
+                            "enabled": false,
+                            "cache": "cache.app"
+                        }
+                    }
+                },
+                "additionalProperties": false,
+                "default": {
+                    "public_key": null,
+                    "additional_public_keys": [],
+                    "secret_key": null,
+                    "pass_phrase": "",
+                    "token_ttl": 3600,
+                    "allow_no_expiration": false,
+                    "clock_skew": 0,
+                    "encoder": {
+                        "service": "lexik_jwt_authentication.encoder.lcobucci",
+                        "signature_algorithm": "RS256"
+                    },
+                    "user_id_claim": "username",
+                    "token_extractors": {
+                        "authorization_header": {
+                            "enabled": true,
+                            "prefix": "Bearer",
+                            "name": "Authorization"
+                        },
+                        "cookie": {
+                            "enabled": false,
+                            "name": "BEARER"
+                        },
+                        "query_parameter": {
+                            "enabled": false,
+                            "name": "bearer"
+                        },
+                        "split_cookie": {
+                            "enabled": false,
+                            "cookies": []
+                        }
+                    },
+                    "remove_token_from_body_when_cookies_used": true,
+                    "set_cookies": [],
+                    "api_platform": {
+                        "enabled": false,
+                        "check_path": null,
+                        "username_path": null,
+                        "password_path": null
+                    },
+                    "access_token_issuance": {
+                        "enabled": false,
+                        "signature": [],
+                        "encryption": {
+                            "enabled": false
+                        }
+                    },
+                    "access_token_verification": {
+                        "enabled": false,
+                        "signature": {
+                            "header_checkers": [],
+                            "claim_checkers": [
+                                "exp_with_clock_skew",
+                                "iat_with_clock_skew",
+                                "nbf_with_clock_skew"
+                            ],
+                            "mandatory_claims": [],
+                            "allowed_algorithms": []
+                        },
+                        "encryption": {
+                            "enabled": false,
+                            "continue_on_decryption_failure": false,
+                            "header_checkers": [
+                                "iat_with_clock_skew",
+                                "nbf_with_clock_skew",
+                                "exp_with_clock_skew"
+                            ],
+                            "allowed_key_encryption_algorithms": [],
+                            "allowed_content_encryption_algorithms": []
+                        }
+                    },
+                    "blocklist_token": {
+                        "enabled": false,
+                        "cache": "cache.app"
+                    }
+                }
+            },
             "maker": {
                 "$ref": "#/$defs/types/object_null",
                 "properties": {
@@ -3235,6 +3880,305 @@
                     "with_constructor_extractor": true
                 },
                 "description": "Property info configuration"
+            },
+            "rate_limiter": {
+                "anyOf": [
+                    {
+                        "$ref": "#/$defs/types/object_null",
+                        "properties": {
+                            "enabled": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": true
+                            },
+                            "builder": {
+                                "$ref": "#/$defs/types/object_null",
+                                "properties": {
+                                    "lock_factory": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": "auto",
+                                        "description": "The service ID of the lock factory to use with the RateLimiterBuilder."
+                                    },
+                                    "cache_pool": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": "cache.rate_limiter",
+                                        "description": "The cache pool to use with RateLimiterBuilder."
+                                    },
+                                    "storage_service": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": null,
+                                        "description": "The service ID of a custom storage implementation, this precedes any configured \"cache_pool\"."
+                                    }
+                                },
+                                "additionalProperties": false,
+                                "default": {
+                                    "lock_factory": "auto",
+                                    "cache_pool": "cache.rate_limiter",
+                                    "storage_service": null
+                                },
+                                "description": "Configuration for the RateLimiterBuilder service."
+                            },
+                            "limiters": {
+                                "$ref": "#/$defs/types/object_null",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null",
+                                    "properties": {
+                                        "lock_factory": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": "auto",
+                                            "description": "The service ID of the lock factory used by this limiter (or null to disable locking)."
+                                        },
+                                        "cache_pool": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": "cache.rate_limiter",
+                                            "description": "The cache pool to use for storing the current limiter state."
+                                        },
+                                        "storage_service": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null,
+                                            "description": "The service ID of a custom storage implementation, this precedes any configured \"cache_pool\"."
+                                        },
+                                        "policy": {
+                                            "anyOf": [
+                                                {
+                                                    "enum": [
+                                                        "fixed_window",
+                                                        "token_bucket",
+                                                        "sliding_window",
+                                                        "compound",
+                                                        "no_limit"
+                                                    ]
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/types/param"
+                                                }
+                                            ],
+                                            "description": "The algorithm to be used by this limiter."
+                                        },
+                                        "limiters": {
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#/$defs/types/object_null",
+                                                    "additionalProperties": {
+                                                        "$ref": "#/$defs/types/object_null",
+                                                        "properties": {
+                                                            "key": {
+                                                                "$ref": "#/$defs/types/scalar",
+                                                                "default": null,
+                                                                "description": "The key to pass to this limiter, instead of the one passed to the compound limiter's create() method."
+                                                            }
+                                                        },
+                                                        "additionalProperties": false
+                                                    }
+                                                },
+                                                {
+                                                    "type": [
+                                                        "string"
+                                                    ]
+                                                }
+                                            ],
+                                            "description": "The limiters to use when using the \"compound\" policy."
+                                        },
+                                        "limit": {
+                                            "$ref": "#/$defs/types/integer",
+                                            "description": "The maximum allowed hits in a fixed interval or burst."
+                                        },
+                                        "interval": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "description": "Configures the fixed interval if \"policy\" is set to \"fixed_window\" or \"sliding_window\". The value must be a number followed by \"second\", \"minute\", \"hour\", \"day\", \"week\" or \"month\" (or their plural equivalent)."
+                                        },
+                                        "rate": {
+                                            "$ref": "#/$defs/types/object_null",
+                                            "properties": {
+                                                "interval": {
+                                                    "$ref": "#/$defs/types/scalar",
+                                                    "description": "Configures the rate interval. The value must be a number followed by \"second\", \"minute\", \"hour\", \"day\", \"week\" or \"month\" (or their plural equivalent)."
+                                                },
+                                                "amount": {
+                                                    "$ref": "#/$defs/types/integer",
+                                                    "default": 1,
+                                                    "description": "Amount of tokens to add each interval."
+                                                }
+                                            },
+                                            "additionalProperties": false,
+                                            "description": "Configures the fill rate if \"policy\" is set to \"token_bucket\"."
+                                        },
+                                        "anchor_at": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null,
+                                            "description": "Aligns the \"fixed_window\" policy to a calendar (e.g. \"2024-01-05 00:00:00 UTC\" combined with `interval: 1 month` resets the counter on the 5th of each month). UTC if not specified."
+                                        }
+                                    },
+                                    "patternProperties": {
+                                        "^limiter$": {
+                                            "$ref": "#/$defs/types/variable"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            }
+                        },
+                        "patternProperties": {
+                            "^limiter$": {
+                                "$ref": "#/$defs/types/variable"
+                            }
+                        },
+                        "additionalProperties": false
+                    },
+                    {
+                        "$ref": "#/$defs/types/object_null",
+                        "additionalProperties": {
+                            "$ref": "#/$defs/types/object_null",
+                            "properties": {
+                                "lock_factory": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": "auto",
+                                    "description": "The service ID of the lock factory used by this limiter (or null to disable locking)."
+                                },
+                                "cache_pool": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": "cache.rate_limiter",
+                                    "description": "The cache pool to use for storing the current limiter state."
+                                },
+                                "storage_service": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": null,
+                                    "description": "The service ID of a custom storage implementation, this precedes any configured \"cache_pool\"."
+                                },
+                                "policy": {
+                                    "anyOf": [
+                                        {
+                                            "enum": [
+                                                "fixed_window",
+                                                "token_bucket",
+                                                "sliding_window",
+                                                "compound",
+                                                "no_limit"
+                                            ]
+                                        },
+                                        {
+                                            "$ref": "#/$defs/types/param"
+                                        }
+                                    ],
+                                    "description": "The algorithm to be used by this limiter."
+                                },
+                                "limiters": {
+                                    "anyOf": [
+                                        {
+                                            "$ref": "#/$defs/types/object_null",
+                                            "additionalProperties": {
+                                                "$ref": "#/$defs/types/object_null",
+                                                "properties": {
+                                                    "key": {
+                                                        "$ref": "#/$defs/types/scalar",
+                                                        "default": null,
+                                                        "description": "The key to pass to this limiter, instead of the one passed to the compound limiter's create() method."
+                                                    }
+                                                },
+                                                "additionalProperties": false
+                                            }
+                                        },
+                                        {
+                                            "type": [
+                                                "string"
+                                            ]
+                                        }
+                                    ],
+                                    "description": "The limiters to use when using the \"compound\" policy."
+                                },
+                                "limit": {
+                                    "$ref": "#/$defs/types/integer",
+                                    "description": "The maximum allowed hits in a fixed interval or burst."
+                                },
+                                "interval": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "description": "Configures the fixed interval if \"policy\" is set to \"fixed_window\" or \"sliding_window\". The value must be a number followed by \"second\", \"minute\", \"hour\", \"day\", \"week\" or \"month\" (or their plural equivalent)."
+                                },
+                                "rate": {
+                                    "$ref": "#/$defs/types/object_null",
+                                    "properties": {
+                                        "interval": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "description": "Configures the rate interval. The value must be a number followed by \"second\", \"minute\", \"hour\", \"day\", \"week\" or \"month\" (or their plural equivalent)."
+                                        },
+                                        "amount": {
+                                            "$ref": "#/$defs/types/integer",
+                                            "default": 1,
+                                            "description": "Amount of tokens to add each interval."
+                                        }
+                                    },
+                                    "additionalProperties": false,
+                                    "description": "Configures the fill rate if \"policy\" is set to \"token_bucket\"."
+                                },
+                                "anchor_at": {
+                                    "$ref": "#/$defs/types/scalar",
+                                    "default": null,
+                                    "description": "Aligns the \"fixed_window\" policy to a calendar (e.g. \"2024-01-05 00:00:00 UTC\" combined with `interval: 1 month` resets the counter on the 5th of each month). UTC if not specified."
+                                }
+                            },
+                            "patternProperties": {
+                                "^limiter$": {
+                                    "$ref": "#/$defs/types/variable"
+                                }
+                            },
+                            "additionalProperties": false
+                        },
+                        "properties": {
+                            "enabled": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": true
+                            },
+                            "builder": {
+                                "$ref": "#/$defs/types/object_null",
+                                "properties": {
+                                    "lock_factory": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": "auto",
+                                        "description": "The service ID of the lock factory to use with the RateLimiterBuilder."
+                                    },
+                                    "cache_pool": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": "cache.rate_limiter",
+                                        "description": "The cache pool to use with RateLimiterBuilder."
+                                    },
+                                    "storage_service": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": null,
+                                        "description": "The service ID of a custom storage implementation, this precedes any configured \"cache_pool\"."
+                                    }
+                                },
+                                "additionalProperties": false,
+                                "default": {
+                                    "lock_factory": "auto",
+                                    "cache_pool": "cache.rate_limiter",
+                                    "storage_service": null
+                                },
+                                "description": "Configuration for the RateLimiterBuilder service."
+                            }
+                        },
+                        "propertyNames": {
+                            "not": {
+                                "enum": [
+                                    "limiters",
+                                    "limiter"
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "type": [
+                            "boolean"
+                        ]
+                    }
+                ],
+                "default": {
+                    "enabled": true,
+                    "builder": {
+                        "lock_factory": "auto",
+                        "cache_pool": "cache.rate_limiter",
+                        "storage_service": null
+                    },
+                    "limiters": []
+                }
             },
             "router": {
                 "anyOf": [
@@ -3698,6 +4642,16 @@
                                 },
                                 "oidc": {
                                     "$ref": "#/$defs/types/variable"
+                                },
+                                "lexik_jwt": {
+                                    "$ref": "#/$defs/types/object_null",
+                                    "properties": {
+                                        "class": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": "Lexik\\Bundle\\JWTAuthenticationBundle\\Security\\User\\JWTUser"
+                                        }
+                                    },
+                                    "additionalProperties": false
                                 }
                             },
                             "additionalProperties": false
@@ -4030,6 +4984,20 @@
                                         "user": {
                                             "$ref": "#/$defs/types/scalar",
                                             "default": "REMOTE_USER"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                },
+                                "jwt": {
+                                    "$ref": "#/$defs/types/object_null",
+                                    "properties": {
+                                        "provider": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": null
+                                        },
+                                        "authenticator": {
+                                            "$ref": "#/$defs/types/scalar",
+                                            "default": "lexik_jwt_authentication.security.jwt_authenticator"
                                         }
                                     },
                                     "additionalProperties": false
@@ -7027,6 +7995,192 @@
                     "enabled": true,
                     "aliases": []
                 }
+            },
+            "validation": {
+                "anyOf": [
+                    {
+                        "$ref": "#/$defs/types/object_null",
+                        "properties": {
+                            "enabled": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": true
+                            },
+                            "enable_attributes": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": true
+                            },
+                            "static_method": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/$defs/types/array_null",
+                                        "items": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        }
+                                    },
+                                    {
+                                        "type": [
+                                            "string"
+                                        ]
+                                    }
+                                ],
+                                "default": [
+                                    "loadValidatorMetadata"
+                                ]
+                            },
+                            "translation_domain": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": "validators"
+                            },
+                            "email_validation_mode": {
+                                "anyOf": [
+                                    {
+                                        "enum": [
+                                            "html5",
+                                            "html5-allow-no-tld",
+                                            "strict"
+                                        ]
+                                    },
+                                    {
+                                        "$ref": "#/$defs/types/param"
+                                    }
+                                ],
+                                "default": "html5"
+                            },
+                            "mapping": {
+                                "$ref": "#/$defs/types/object_null",
+                                "properties": {
+                                    "paths": {
+                                        "$ref": "#/$defs/types/array_null",
+                                        "items": {
+                                            "$ref": "#/$defs/types/scalar"
+                                        }
+                                    }
+                                },
+                                "patternProperties": {
+                                    "^path$": {
+                                        "anyOf": [
+                                            {
+                                                "$ref": "#/$defs/types/scalar"
+                                            },
+                                            {
+                                                "$ref": "#/$defs/types/array_null",
+                                                "items": {
+                                                    "$ref": "#/$defs/types/scalar"
+                                                }
+                                            }
+                                        ]
+                                    }
+                                },
+                                "additionalProperties": false,
+                                "default": {
+                                    "paths": []
+                                }
+                            },
+                            "not_compromised_password": {
+                                "anyOf": [
+                                    {
+                                        "$ref": "#/$defs/types/object_null",
+                                        "properties": {
+                                            "enabled": {
+                                                "$ref": "#/$defs/types/boolean_null",
+                                                "default": null,
+                                                "description": "When disabled, compromised passwords will be accepted as valid. Defaults to false when \"framework.test\" is enabled, to true otherwise."
+                                            },
+                                            "endpoint": {
+                                                "$ref": "#/$defs/types/scalar",
+                                                "default": null,
+                                                "description": "API endpoint for the NotCompromisedPassword Validator."
+                                            }
+                                        },
+                                        "additionalProperties": false
+                                    },
+                                    {
+                                        "type": [
+                                            "boolean"
+                                        ]
+                                    }
+                                ],
+                                "default": {
+                                    "enabled": null,
+                                    "endpoint": null
+                                }
+                            },
+                            "disable_translation": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": false
+                            },
+                            "property_metadata_existence_check": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": false,
+                                "description": "When enabled, validateProperty() and validatePropertyValue() throw an exception if no metadata is found for the given property."
+                            },
+                            "auto_mapping": {
+                                "$ref": "#/$defs/types/object_null",
+                                "additionalProperties": {
+                                    "$ref": "#/$defs/types/object_null",
+                                    "properties": {
+                                        "services": {
+                                            "$ref": "#/$defs/types/array_null",
+                                            "items": {
+                                                "$ref": "#/$defs/types/scalar"
+                                            }
+                                        }
+                                    },
+                                    "patternProperties": {
+                                        "^service$": {
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#/$defs/types/scalar"
+                                                },
+                                                {
+                                                    "$ref": "#/$defs/types/array_null",
+                                                    "items": {
+                                                        "$ref": "#/$defs/types/scalar"
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                },
+                                "description": "A collection of namespaces for which auto-mapping will be enabled by default, or null to opt-in with the EnableAutoMapping constraint.",
+                                "examples": [
+                                    {
+                                        "App\\Entity\\": [],
+                                        "App\\WithSpecificLoaders\\": [
+                                            "validator.property_info_loader"
+                                        ]
+                                    }
+                                ]
+                            }
+                        },
+                        "additionalProperties": false
+                    },
+                    {
+                        "type": [
+                            "boolean"
+                        ]
+                    }
+                ],
+                "default": {
+                    "enabled": true,
+                    "enable_attributes": true,
+                    "static_method": [
+                        "loadValidatorMetadata"
+                    ],
+                    "translation_domain": "validators",
+                    "email_validation_mode": "html5",
+                    "mapping": {
+                        "paths": []
+                    },
+                    "not_compromised_password": {
+                        "enabled": null,
+                        "endpoint": null
+                    },
+                    "disable_translation": false,
+                    "property_metadata_existence_check": false,
+                    "auto_mapping": []
+                }
             }
         }
     },
@@ -7047,6 +8201,9 @@
         "framework": {
             "$ref": "#/$defs/nodes/framework"
         },
+        "lexik_jwt_authentication": {
+            "$ref": "#/$defs/nodes/lexik_jwt_authentication"
+        },
         "nelmio_api_doc": {
             "$ref": "#/$defs/nodes/nelmio_api_doc"
         },
@@ -7055,6 +8212,9 @@
         },
         "property_info": {
             "$ref": "#/$defs/nodes/property_info"
+        },
+        "rate_limiter": {
+            "$ref": "#/$defs/nodes/rate_limiter"
         },
         "router": {
             "$ref": "#/$defs/nodes/router"
@@ -7070,6 +8230,9 @@
         },
         "type_info": {
             "$ref": "#/$defs/nodes/type_info"
+        },
+        "validation": {
+            "$ref": "#/$defs/nodes/validation"
         },
         "when@dev": {
             "$ref": "#/$defs/types/object_null",
@@ -7090,6 +8253,9 @@
                     "$ref": "#/$defs/nodes/framework"
                 },
                 "imports": true,
+                "lexik_jwt_authentication": {
+                    "$ref": "#/$defs/nodes/lexik_jwt_authentication"
+                },
                 "maker": {
                     "$ref": "#/$defs/nodes/maker"
                 },
@@ -7102,6 +8268,9 @@
                 },
                 "property_info": {
                     "$ref": "#/$defs/nodes/property_info"
+                },
+                "rate_limiter": {
+                    "$ref": "#/$defs/nodes/rate_limiter"
                 },
                 "router": {
                     "$ref": "#/$defs/nodes/router"
@@ -7118,6 +8287,9 @@
                 },
                 "type_info": {
                     "$ref": "#/$defs/nodes/type_info"
+                },
+                "validation": {
+                    "$ref": "#/$defs/nodes/validation"
                 }
             },
             "additionalProperties": false
@@ -7142,6 +8314,9 @@
                 "framework": {
                     "$ref": "#/$defs/nodes/framework"
                 },
+                "lexik_jwt_authentication": {
+                    "$ref": "#/$defs/nodes/lexik_jwt_authentication"
+                },
                 "nelmio_api_doc": {
                     "$ref": "#/$defs/nodes/nelmio_api_doc"
                 },
@@ -7150,6 +8325,9 @@
                 },
                 "property_info": {
                     "$ref": "#/$defs/nodes/property_info"
+                },
+                "rate_limiter": {
+                    "$ref": "#/$defs/nodes/rate_limiter"
                 },
                 "router": {
                     "$ref": "#/$defs/nodes/router"
@@ -7165,6 +8343,9 @@
                 },
                 "type_info": {
                     "$ref": "#/$defs/nodes/type_info"
+                },
+                "validation": {
+                    "$ref": "#/$defs/nodes/validation"
                 }
             }
         }

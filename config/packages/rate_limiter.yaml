@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../schema.json
+rate_limiter:
+    limiters:
+        # Limits the accounts created from one IP address
+        user_create:
+            policy: sliding_window
+            limit: 5
+            interval: '1 hour'

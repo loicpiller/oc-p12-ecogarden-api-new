@@ -3,8 +3,12 @@
 namespace App\Repository;
 
 use App\Entity\Advice;
+// The header that make:entity generates is the same in every repository.
+// jscpd:ignore-start
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+
+// jscpd:ignore-end
 
 /**
  * @extends ServiceEntityRepository<Advice>
