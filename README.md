@@ -9,14 +9,14 @@ Les utilisateurs créent leur compte eux-mêmes. Des administrateurs gèrent les
 
 ## État du projet
 
-| Fonctionnalité                         | Routes                                                    | État       |
-| -------------------------------------- | --------------------------------------------------------- | ---------- |
-| Création de compte                     | `POST /user`                                              | Disponible |
-| Authentification (token JWT)           | `POST /auth`                                              | Disponible |
-| Conseils du mois                       | `GET /advice`, `GET /advice/{month}`                      | Disponible |
-| Météo                                  | `GET /weather`, `GET /weather/{city}`                     | Disponible |
-| Gestion des conseils (administrateurs) | `POST /advice`, `PUT /advice/{id}`, `DELETE /advice/{id}` | À faire    |
-| Gestion des comptes (administrateurs)  | `PUT /user/{id}`, `DELETE /user/{id}`                     | À faire    |
+| Fonctionnalité                         | Routes                                                      | État       |
+| -------------------------------------- | ----------------------------------------------------------- | ---------- |
+| Création de compte                     | `POST /user`                                                | Disponible |
+| Authentification (token JWT)           | `POST /auth`                                                | Disponible |
+| Conseils du mois                       | `GET /advice`, `GET /advice/{month}`                        | Disponible |
+| Météo                                  | `GET /weather`, `GET /weather/{city}`                       | Disponible |
+| Gestion des conseils (administrateurs) | `POST /advice`, `PATCH /advice/{id}`, `DELETE /advice/{id}` | Disponible |
+| Gestion des comptes (administrateurs)  | `PUT /user/{id}`, `DELETE /user/{id}`                       | À faire    |
 
 ## Technologies
 
@@ -141,6 +141,25 @@ curl -k https://localhost/advice/3 \
 
 Le token est valable une heure.
 
+### Gestion des conseils
+
+Les routes `POST /advice`, `PATCH /advice/{id}` et `DELETE /advice/{id}` demandent le rôle `ROLE_ADMIN`. Avec un autre rôle, l'API renvoie 403.
+
+Un conseil a un texte (`content`, 1000 caractères au plus) et une liste de mois (`months`, des nombres de 1 à 12, sans doublon) :
+
+```console
+curl -k https://localhost/advice \
+  -H 'Authorization: Bearer <token>' \
+  -H 'Content-Type: application/json' \
+  -d '{"content": "Paillez le pied des tomates.", "months": [6, 7]}'
+```
+
+`PATCH /advice/{id}` modifie seulement les champs envoyés. Par exemple, `{"months": [5, 6]}` change les mois et garde le texte. Un champ à `null` est traité comme un champ absent.
+
+Le cahier des charges prévoit `PUT /conseil/{id}` pour cette modification partielle. L'API utilise `PATCH`, la méthode HTTP prévue pour une modification partielle ([RFC 5789](https://www.rfc-editor.org/rfc/rfc5789)). Une requête `PUT` renvoie 405.
+
+`DELETE /advice/{id}` renvoie 204, sans corps.
+
 ### Erreurs
 
 Les erreurs sont au format « problem details » ([RFC 9457](https://www.rfc-editor.org/rfc/rfc9457)), avec le type de contenu `application/problem+json` :
@@ -160,6 +179,7 @@ Codes HTTP renvoyés par l'API :
 | ---- | --------------------------------------------------------------------- |
 | 200  | Réussite                                                              |
 | 201  | Ressource créée                                                       |
+| 204  | Réussite, sans contenu (suppression)                                  |
 | 400  | Corps de la requête illisible, ou paramètre de l'URL invalide         |
 | 401  | Token absent, invalide ou expiré, ou login et mot de passe faux       |
 | 403  | Accès refusé                                                          |
@@ -177,13 +197,13 @@ Swagger UI donne les codes possibles de chaque route.
 
 Commandes à lancer dans le conteneur `php` :
 
-| Action            | Commande                                             |
-| ----------------- | ---------------------------------------------------- |
-| Vérifier le style | `docker compose exec php vendor/bin/phpcs`           |
-| Corriger le style | `docker compose exec php vendor/bin/phpcbf`          |
-| Analyser le code  | `docker compose exec php vendor/bin/phpstan analyse` |
+| Action            | Commande                                                                 |
+| ----------------- | ------------------------------------------------------------------------ |
+| Vérifier le style | `docker compose exec php vendor/bin/phpcs`                               |
+| Corriger le style | `docker compose exec php vendor/bin/phpcbf`                              |
+| Analyser le code  | `docker compose exec php vendor/bin/phpstan analyse --memory-limit=512M` |
 
-PHP_CodeSniffer suit le standard Symfony. PHPStan tourne au niveau 10.
+PHP_CodeSniffer suit le standard Symfony. PHPStan tourne au niveau 10. Il a besoin de plus de 128 Mo, la limite de mémoire PHP de l'image : sans l'option `--memory-limit`, il peut s'arrêter avec l'erreur « PHPStan process crashed because it reached configured PHP memory limit ».
 
 La CI GitHub Actions (`.github/workflows/ci.yaml`) lance PHPStan et Super-Linter sur chaque pull request.
 
