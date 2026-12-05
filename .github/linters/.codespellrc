@@ -2,6 +2,7 @@
 # https://github.com/super-linter/super-linter/blob/v9/TEMPLATES/.codespellrc
 [codespell]
 check-hidden =
-skip = package-lock.json,*/package-lock.json,*/go.mod,*/go.sum,*.log,.git
+# README.md is in French
+skip = package-lock.json,*/package-lock.json,*/go.mod,*/go.sum,*.log,.git,README.md,*/README.md
 # French words of the fixtures that codespell takes for English typos
 ignore-words-list = radis

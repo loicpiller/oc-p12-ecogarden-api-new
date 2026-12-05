@@ -14,7 +14,7 @@ Les utilisateurs créent leur compte eux-mêmes. Des administrateurs gèrent les
 | Création de compte                     | `POST /user`                                              | Disponible |
 | Authentification (token JWT)           | `POST /auth`                                              | Disponible |
 | Conseils du mois                       | `GET /advice`, `GET /advice/{month}`                      | Disponible |
-| Météo                                  | `GET /weather`, `GET /weather/{city}`                     | À faire    |
+| Météo                                  | `GET /weather`, `GET /weather/{city}`                     | Disponible |
 | Gestion des conseils (administrateurs) | `POST /advice`, `PUT /advice/{id}`, `DELETE /advice/{id}` | À faire    |
 | Gestion des comptes (administrateurs)  | `PUT /user/{id}`, `DELETE /user/{id}`                     | À faire    |
 
@@ -34,12 +34,14 @@ Principaux paquets :
 - Doctrine ORM et Doctrine Migrations, pour la base de données ;
 - LexikJWTAuthenticationBundle, pour les tokens JWT ;
 - NelmioApiDocBundle, pour la documentation OpenAPI ;
-- Symfony RateLimiter, pour limiter le nombre de requêtes sur `/auth` et `/user`.
+- Symfony HttpClient, pour appeler l'API OpenWeatherMap ;
+- Symfony RateLimiter, pour limiter le nombre de requêtes sur `/auth`, `/user` et `/weather`.
 
 ## Prérequis
 
 - [Docker Compose](https://docs.docker.com/compose/install/) 2.10 ou plus récent ;
-- les ports 80 et 443 libres sur la machine hôte.
+- les ports 80 et 443 libres sur la machine hôte ;
+- une clé API [OpenWeatherMap](https://home.openweathermap.org/api_keys), obtenue en créant un compte gratuit.
 
 ## Installation
 
@@ -57,10 +59,17 @@ Principaux paquets :
    docker compose up --wait
    ```
 
-3. Créer le fichier `.env.local`, qui n'est pas commité, avec une passphrase pour la clé privée JWT :
+3. Créer le fichier `.env.local`, qui n'est pas commité, avec une passphrase pour la clé privée JWT et la clé API OpenWeatherMap :
 
    ```dotenv
    JWT_PASSPHRASE=une-passphrase-a-choisir
+   OPENWEATHERMAP_API_KEY=votre-cle-api
+   ```
+
+   Les workers FrankenPHP lisent `.env.local` à leur démarrage. Après une modification de ce fichier, redémarrer le conteneur `php` :
+
+   ```console
+   docker compose restart php
    ```
 
 4. Créer les clés JWT. La commande chiffre la clé privée avec la valeur de `JWT_PASSPHRASE` :
@@ -120,7 +129,7 @@ curl -k https://localhost/auth \
 Réponse :
 
 ```json
-{ "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9..." }
+{ "token": "<token JWT>" }
 ```
 
 Envoyer le token dans l'en-tête `Authorization` des autres requêtes :
@@ -160,6 +169,7 @@ Codes HTTP renvoyés par l'API :
 | 422  | Le corps est du JSON valide, mais un champ manque ou n'est pas valide |
 | 429  | Trop de requêtes : l'en-tête `Retry-After` donne le délai d'attente   |
 | 500  | Erreur serveur                                                        |
+| 502  | OpenWeatherMap est indisponible ou a renvoyé une erreur               |
 
 Swagger UI donne les codes possibles de chaque route.
 
