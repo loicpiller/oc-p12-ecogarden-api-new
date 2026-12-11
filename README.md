@@ -24,7 +24,7 @@ Les utilisateurs créent leur compte eux-mêmes. Des administrateurs gèrent les
 | ---------- | ------- |
 | PHP        | 8.5     |
 | Symfony    | 8.2     |
-| PostgreSQL | 16      |
+| PostgreSQL | 18      |
 | FrankenPHP | 1       |
 
 Le projet part du modèle [dunglas/symfony-docker](https://github.com/dunglas/symfony-docker/). L'application tourne dans Docker : PHP et Composer ne sont pas nécessaires sur la machine hôte.
