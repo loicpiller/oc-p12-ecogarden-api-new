@@ -2821,16 +2821,16 @@
         },
         {
             "name": "symfony/dotenv",
-            "version": "v8.2.0",
+            "version": "v8.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/dotenv.git",
-                "reference": "1da3ae3c05f4ea227986ad01dcb8d9190b7bafaa"
+                "reference": "285aa2665c3e84ddc62e88b901380d7ef68ef878"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/dotenv/zipball/1da3ae3c05f4ea227986ad01dcb8d9190b7bafaa",
-                "reference": "1da3ae3c05f4ea227986ad01dcb8d9190b7bafaa",
+                "url": "https://api.github.com/repos/symfony/dotenv/zipball/285aa2665c3e84ddc62e88b901380d7ef68ef878",
+                "reference": "285aa2665c3e84ddc62e88b901380d7ef68ef878",
                 "shasum": ""
             },
             "require": {
@@ -2874,7 +2874,7 @@
                 "environment"
             ],
             "support": {
-                "source": "https://github.com/symfony/dotenv/tree/v8.2.0"
+                "source": "https://github.com/symfony/dotenv/tree/v8.2.1"
             },
             "funding": [
                 {
@@ -2894,7 +2894,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-22T16:53:57+00:00"
+            "time": "2026-12-10T08:10:15+00:00"
         },
         {
             "name": "symfony/error-handler",
